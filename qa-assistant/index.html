@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Smart Q&A Assistant</title>
+  <style>
+    body {
+      font-family: Arial;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+      background: #f0f0f0;
+    }
+    h2 {
+      color: #6c47ff;
+      text-align: center;
+    }
+    select, input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      font-size: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #6c47ff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #5235cc;
+    }
+    #answer {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 15px;
+      min-height: 80px;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    label {
+      font-weight: bold;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Smart Q&A Assistant</h2>
+
+  <label>Select Role:</label>
+  <select id="role">
+    <option value="You are a helpful tutor">
+      Helpful Tutor</option>
+    <option value="You are a medical expert">
+      Medical Expert</option>
+    <option value="You are a coding mentor">
+      Code Mentor</option>
+    <option value="You are a master chef">
+      Master Chef</option>
+  </select>
+
+  <label>Prompt Style:</label>
+  <select id="style">
+    <option value="">Zero-shot</option>
+    <option value="Q: What is rain? A: Water falling from clouds.
+Q: What is wind? A: Moving air.">Few-shot</option>
+    <option value="Think step by step.">
+      Chain-of-Thought</option>
+  </select>
+
+  <label>Your Question:</label>
+  <input type="text" id="question"
+    placeholder="Type your question here..." />
+
+  <button onclick="askQuestion()">Ask ➤</button>
+
+  <div id="answer">Answer will appear here...</div>
+
+  <script>
+    async function askQuestion() {
+      const role = document.getElementById("role").value;
+      const style = document.getElementById("style").value;
+      const question = document.getElementById("question").value;
+
+      if (!question) {
+        alert("Please type a question!");
+        return;
+      }
+
+      document.getElementById("answer").innerText = "Thinking...";
+
+      try {
+        const res = await fetch("http://localhost:5000/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ role, style, question })
+        });
+
+        const data = await res.json();
+        document.getElementById("answer").innerText = data.answer;
+
+      } catch (error) {
+        document.getElementById("answer").innerText =
+          "Error! Make sure Python backend is running.";
+      }
+    }
+  </script>
+
+</body>
+</html>
